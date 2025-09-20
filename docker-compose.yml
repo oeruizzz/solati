@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    container_name: db_container
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: q1w2e3r4t5
+      POSTGRES_DB: task_manager_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ./demo
+      dockerfile: Dockerfile
+    container_name: task-manager-api
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/task_manager_db
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: q1w2e3r4t5
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./demo/target/demo-0.0.1-SNAPSHOT.jar:/app.jar
+
+  frontend:
+    build:
+      context: ./task-manager
+      dockerfile: Dockerfile
+    container_name: task-manager-ui
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
