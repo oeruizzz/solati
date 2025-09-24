@@ -15,7 +15,7 @@ export interface Task {
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = 'http://api:8080/api/task';
+  private apiUrl = 'http://localhost:8080/api/task';
 
   constructor(private http: HttpClient) {}
 

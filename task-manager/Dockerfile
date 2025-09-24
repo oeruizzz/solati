@@ -1,19 +1,19 @@
-# Etapa 1: build de Angular
 FROM node:20 AS builder
 
 WORKDIR /app
 
-# Solo copiar archivos necesarios para instalar y compilar
-COPY package.json ./
+COPY package.json package-lock.json* ./
 RUN npm install
 
-COPY . .  # después de instalar
-RUN npm run build --prod
+COPY . .
+RUN npm run build
 
-# Etapa 2: servir con Nginx
+RUN cp dist/task-manager/browser/index.csr.html dist/task-manager/browser/index.html
+
 FROM nginx:stable-alpine
 
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/dist/task-manager/browser /usr/share/nginx/html
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
